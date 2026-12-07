@@ -1,0 +1,160 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Igual que el diseño: sigue el modo claro/oscuro del sistema. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+
+  /* Tokens de shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Colores propios del diseño */
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-orange: var(--orange);
+  --color-pink: var(--pink);
+  --color-orange-ink: var(--orange-ink);
+  --color-pink-ink: var(--pink-ink);
+  --color-orange-tint: var(--orange-tint);
+  --color-pink-tint: var(--pink-tint);
+  --color-rest: var(--rest);
+  --color-done: var(--done);
+  --color-sky-1: var(--sky-1);
+  --color-sky-2: var(--sky-2);
+  --color-leaf: var(--leaf);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fff3ee;
+  --surface: #ffffff;
+  --ink: #3b1626;
+  --soft: #7d5463;
+  --line: #f3d3cb;
+  --orange: #f2672e;
+  --pink: #e2457c;
+  --orange-ink: #b4441a;
+  --pink-ink: #b02a5c;
+  --orange-tint: #ffe6d8;
+  --pink-tint: #ffe1ea;
+  --rest: #fff0f4;
+  --done: #2f8a6a;
+  --sky-1: #ffd9c2;
+  --sky-2: #ffc6d5;
+  --leaf: #efb3a3;
+  --pattern: #e8a08f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1d1015;
+    --surface: #2a1820;
+    --ink: #fbe9ee;
+    --soft: #d8b3c0;
+    --line: #43293a;
+    --orange: #ff8a52;
+    --pink: #ff6f9f;
+    --orange-ink: #ffab80;
+    --pink-ink: #ff9bbd;
+    --orange-tint: #4a2418;
+    --pink-tint: #4a1d2e;
+    --rest: #2f1a24;
+    --done: #6fd3ad;
+    --sky-1: #4a2232;
+    --sky-2: #2e1624;
+    --leaf: #5e3343;
+  }
+}
+
+/* Paleta del diseño mapeada a los tokens de shadcn */
+:root {
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--surface);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg);
+  --muted-foreground: var(--soft);
+  --accent: var(--orange);
+  --accent-foreground: #ffffff;
+  --destructive: var(--pink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--orange);
+  --radius: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+    /* Ramita y sol de fondo, como en el diseño */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23e8a08f' stroke-width='1.4' opacity='.26'%3E%3Cpath d='M30 190 C60 140 90 120 140 110'/%3E%3Cpath d='M60 150 l-14 -22 M78 136 l-10 -26 M98 125 l-4 -26 M118 117 l4 -24 M60 150 l22 -6 M78 136 l24 -2 M98 125 l22 4'/%3E%3Ccircle cx='180' cy='40' r='10'/%3E%3Cpath d='M170 70 c10 -10 30 -10 40 0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+}
+
+/* Números y títulos en Fraunces suave */
+@utility font-soft {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+@utility wrap {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
