@@ -1,0 +1,91 @@
+# Itinerario Cartagena
+
+Monorepo (pnpm workspaces) de la página del itinerario de viaje.
+
+| Carpeta | Stack | Puerto |
+| --- | --- | --- |
+| `api/` | NestJS 12 · TypeORM 1 · PostgreSQL 17 | 3001 (`/api`) |
+| `web/` | Next.js 16 · Tailwind 4 · shadcn/ui | 3000 |
+
+## Arranque
+
+```bash
+pnpm install
+cp api/.env.example api/.env
+cp web/.env.example web/.env.local
+
+pnpm db:up        # Postgres en Docker (localhost:5432)
+pnpm db:migrate   # crea las tablas
+pnpm db:seed      # carga el viaje "cartagena-2026" del diseño (borra sus marcas y observaciones)
+pnpm dev          # API + web en paralelo
+```
+
+Abrir http://localhost:3000 (redirige a `/viajes/cartagena-2026`).
+
+## Modelo de datos
+
+```
+trips ─┬─< trip_facts
+       ├─< tours ─┬─< tour_details
+       │          ├─< tour_inclusions
+       │          └─> agencies
+       └─< itinerary_days ─┬─< day_activities ─> tours (opcional)
+                           └─< day_notes
+```
+
+- **trips**: título, fechas, nº de personas, zona horaria y nota de pagos ("en efectivo y en pesos colombianos").
+- **trip_facts**: datos rápidos bajo la portada (Vuelos, Hospedaje, Atardecer), en orden.
+- **agencies**: operadores (Talaso Tours, Discovering Colombia), con el nombre corto de la etiqueta y su tono (naranja o rosa).
+- **tours**: tours contratados para el viaje: agencia, qué pagar ese día e indicaciones (vacías = "Pendientes de agregar").
+- **tour_details**: filas de logística del tour (Horario, Encuentro, Recogida, Zarpe, Regreso…).
+- **tour_inclusions**: la lista "Incluye".
+- **itinerary_days**: un día por fecha (único por viaje), título, si es día de descanso y la **observación compartida** del grupo.
+- **day_activities**: el horario del día (hora en texto libre: "2:05 pm", "Mediodía", "Noche"), si es un tour y **cuándo se marcó como hecha**.
+- **day_notes**: notas prácticas del día.
+
+Lo derivado no se guarda: día de la semana, "1 tour" / "Por su cuenta", "x de y hechos" y "✓ Listo".
+
+Al crear un viaje por la API se generan sus días vacíos; al ampliar fechas se agregan los que faltan.
+
+### Migraciones
+
+```bash
+pnpm --filter api migration:run       # aplicar
+pnpm --filter api migration:revert    # deshacer la última
+pnpm --filter api migration:generate src/database/migrations/NombreCambio   # tras cambiar entidades
+```
+
+Las nuevas migraciones se registran en `MIGRATIONS` (`api/src/config/database.config.ts`).
+
+## API
+
+| Método | Ruta |
+| --- | --- |
+| GET | `/api/trips` · `/api/trips/:slug` (viaje completo) |
+| POST · PATCH · DELETE | `/api/trips` · `/api/trips/:id` (los `facts` se envían anidados) |
+| GET · POST | `/api/trips/:tripId/tours` · `/api/trips/:tripId/days` |
+| GET · PATCH · DELETE | `/api/tours/:id` (detalles e incluye anidados) · `/api/days/:id` (notas anidadas) |
+| PUT | `/api/days/:id/observation` `{ text }` (vacío la borra) |
+| POST | `/api/days/:id/activities` |
+| PATCH · DELETE | `/api/activities/:id` (`{ "completed": true }` la marca como hecha) |
+| GET · POST · PATCH · DELETE | `/api/agencies` · `/api/agencies/:id` |
+
+Validación con `class-validator`; las violaciones de restricciones de Postgres se devuelven como 409/400.
+
+## Front
+
+- `web/src/app/viajes/[slug]/page.tsx` pide el viaje a la API en el servidor.
+- `web/src/components/trip/`: portada (casas coloniales y Torre del Reloj), datos rápidos, tarjetas de día y detalle.
+- Marcar actividades y guardar observaciones pasa por server actions (`actions.ts`) con actualización
+  optimista; el tablero se refresca cada 15 s y al volver a la pestaña para ver lo que marcó el grupo.
+- Enlace directo a un día: `/viajes/cartagena-2026#dia-2026-12-13`. Flechas ← → para cambiar de día.
+- shadcn personalizado: `Card` `day`/`fact`, `Badge` `orange`/`pink`/`rest`/`done`, `Button` `ink`/`soft`/`round`,
+  `Checkbox variant="dot"` (punto de la línea de tiempo) y `DialogContent variant="sheet"` (hoja inferior en móvil).
+- Modo claro/oscuro automático según el sistema, como el diseño original.
+
+## Tests
+
+```bash
+pnpm --filter api test        # unitarios
+pnpm --filter api test:e2e    # requiere la base migrada y con seed
+```
