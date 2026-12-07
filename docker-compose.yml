@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ctg-db
+    environment:
+      POSTGRES_USER: ctg
+      POSTGRES_PASSWORD: ctg
+      POSTGRES_DB: ctg
+    ports:
+      - "5432:5432"
+    volumes:
+      - ctg-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ctg -d ctg"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ctg-db-data:
