@@ -83,6 +83,17 @@ Validación con `class-validator`; las violaciones de restricciones de Postgres 
   `Checkbox variant="dot"` (punto de la línea de tiempo) y `DialogContent variant="sheet"` (hoja inferior en móvil).
 - Modo claro/oscuro automático según el sistema, como el diseño original.
 
+## Despliegue (Dokploy)
+
+`docker-compose.prod.yml` levanta Postgres, la API y la web (la API solo es accesible desde la web, por la red interna).
+
+1. En Dokploy: **Create Service → Compose**, proveedor Git con este repo y rama; *Compose Path* `./docker-compose.prod.yml`.
+2. **Environment**: `DB_PASSWORD=<una contraseña segura>`.
+3. **Domains**: servicio `web`, puerto `3000`, HTTPS con Let's Encrypt (el registro A del dominio debe apuntar al servidor).
+4. **Deploy**. La API aplica las migraciones pendientes al arrancar.
+5. Solo la primera vez, cargar los datos desde la terminal del contenedor `api`: `node dist/database/seeds/seed.js`
+   (no repetirlo: borra las marcas y observaciones del viaje).
+
 ## Tests
 
 ```bash
