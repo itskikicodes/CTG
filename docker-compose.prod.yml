@@ -1,0 +1,46 @@
+# Production stack for Dokploy (Compose service).
+# Set DB_PASSWORD in Dokploy's Environment tab and add the domain to the `web` service (port 3000).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ctg
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ctg
+    volumes:
+      - ctg-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ctg -d ctg"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: ctg
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ctg
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:3001/api
+    expose:
+      - "3000"
+    depends_on:
+      - api
+
+volumes:
+  ctg-db-data:
