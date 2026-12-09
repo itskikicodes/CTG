@@ -6,6 +6,7 @@ import { DayNote } from '../itinerary/day-note.entity.js';
 import { ItineraryDay } from '../itinerary/itinerary-day.entity.js';
 import { TourDetail } from '../tours/tour-detail.entity.js';
 import { TourInclusion } from '../tours/tour-inclusion.entity.js';
+import { TourTask } from '../tours/tour-task.entity.js';
 import { Tour } from '../tours/tour.entity.js';
 import { TripFact } from '../trips/trip-fact.entity.js';
 import { Trip } from '../trips/trip.entity.js';
@@ -17,6 +18,7 @@ export const ENTITIES = [
   Tour,
   TourDetail,
   TourInclusion,
+  TourTask,
   ItineraryDay,
   DayActivity,
   DayNote,

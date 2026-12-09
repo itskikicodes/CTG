@@ -1,5 +1,5 @@
 // Formateo en español de fechas "YYYY-MM-DD" (días de calendario, sin zona horaria).
-import type { ItineraryDay, Trip } from "./types"
+import type { ItineraryDay, Trip, Tour } from "./types"
 
 const WEEKDAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
 const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
@@ -53,4 +53,15 @@ export function isDayDone(day: ItineraryDay) {
 
 export function truncate(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max)}…` : text
+}
+
+const COP = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 })
+/** 390000 → "COP 390.000" */
+export const formatCop = (amount: number) => `COP ${COP.format(amount)}`
+
+export type BalanceStatus = "unknown" | "paid-full" | "pending" | "paid"
+export function balanceStatus(tour: Pick<Tour, "balanceDue" | "balancePaidAt">): BalanceStatus {
+  if (tour.balanceDue === null) return "unknown"
+  if (tour.balanceDue === 0) return "paid-full"
+  return tour.balancePaidAt ? "paid" : "pending"
 }

@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { CreateTourDto } from './dto/create-tour.dto.js';
 import { UpdateTourDto } from './dto/update-tour.dto.js';
+import { UpdateTourTaskDto } from './dto/update-tour-task.dto.js';
 import { ToursService } from './tours.service.js';
 
 @Controller()
@@ -38,6 +39,15 @@ export class ToursController {
   @Patch('tours/:id')
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTourDto) {
     return this.tours.update(id, dto);
+  }
+
+  /** `{ "done": true }` marca el pendiente como hecho. */
+  @Patch('tour-tasks/:id')
+  setTaskDone(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateTourTaskDto,
+  ) {
+    return this.tours.setTaskDone(id, dto.done);
   }
 
   @Delete('tours/:id')

@@ -1,5 +1,5 @@
 import "server-only"
-import type { DayActivity, ItineraryDay, Trip } from "./types"
+import type { DayActivity, ItineraryDay, Tour, TourTask, Trip } from "./types"
 
 const API_URL = process.env.API_URL ?? "http://localhost:3001/api"
 
@@ -44,5 +44,19 @@ export function setDayObservation(dayId: string, text: string) {
   return request<ItineraryDay>(`/days/${encodeURIComponent(dayId)}/observation`, {
     method: "PUT",
     body: { text },
+  })
+}
+
+export function setTourBalancePaid(id: string, paid: boolean) {
+  return request<Tour>(`/tours/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: { balancePaid: paid },
+  })
+}
+
+export function setTourTaskDone(id: string, done: boolean) {
+  return request<TourTask>(`/tour-tasks/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: { done },
   })
 }

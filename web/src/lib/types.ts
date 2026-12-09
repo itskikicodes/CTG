@@ -8,6 +8,9 @@ export interface Agency {
   name: string
   shortName: string
   tone: AgencyTone
+  /** Indicaciones para todos sus tours, una por línea. */
+  guidelines: string | null
+  emergencyPhones: string[]
 }
 
 export interface TourDetail {
@@ -23,13 +26,28 @@ export interface TourInclusion {
   description: string
 }
 
+export interface TourTask {
+  id: string
+  position: number
+  text: string
+  doneAt: string | null
+}
+
 export interface Tour {
   id: string
   name: string
   agencyId: string | null
   agency: Agency | null
+  /** Saldo con la agencia en COP, todo el grupo. 0 = pagado al 100% · null = sin confirmar. */
+  balanceDue: number | null
+  balancePaidAt: string | null
   paymentDue: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactNote: string | null
+  /** Una indicación por línea. */
   directions: string | null
+  tasks: TourTask[]
   details: TourDetail[]
   inclusions: TourInclusion[]
 }

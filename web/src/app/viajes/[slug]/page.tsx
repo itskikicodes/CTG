@@ -45,8 +45,7 @@ export default async function TripPage({ params }: PageProps<"/viajes/[slug]">) 
       <Hero trip={trip} />
       <TripFacts facts={trip.facts} />
       <main className="wrap pt-[26px] pb-10">
-        <ItineraryBoard trip={trip} />
-        <Legend agencies={agencies} />
+        <ItineraryBoard trip={trip} legend={<Legend agencies={agencies} />} />
       </main>
       <SiteFooter paymentNote={trip.paymentNote} />
     </>

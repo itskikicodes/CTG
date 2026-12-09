@@ -35,10 +35,11 @@ trips ─┬─< trip_facts
 
 - **trips**: título, fechas, nº de personas, zona horaria y nota de pagos ("en efectivo y en pesos colombianos").
 - **trip_facts**: datos rápidos bajo la portada (Vuelos, Hospedaje, Atardecer), en orden.
-- **agencies**: operadores (Talaso Tours, Discovering Colombia), con el nombre corto de la etiqueta y su tono (naranja o rosa).
-- **tours**: tours contratados para el viaje: agencia, qué pagar ese día e indicaciones (vacías = "Pendientes de agregar").
+- **agencies**: operadores (Talaso Tours, Discovering Colombia), con el nombre corto de la etiqueta, su tono (naranja o rosa), indicaciones generales y WhatsApp de emergencia.
+- **tours**: tours contratados para el viaje: agencia, saldo con la agencia (COP, todo el grupo; 0 = pagado al 100%) y cuándo se pagó, otros pagos del día (tasas de muelle), contacto del guía e indicaciones (una por línea).
 - **tour_details**: filas de logística del tour (Horario, Encuentro, Recogida, Zarpe, Regreso…).
 - **tour_inclusions**: la lista "Incluye".
+- **tour_tasks**: lo que la agencia pidió hacer antes del tour (enviar documentos, comprar la tasa…), marcable por el grupo.
 - **itinerary_days**: un día por fecha (único por viaje), título, si es día de descanso y la **observación compartida** del grupo.
 - **day_activities**: el horario del día (hora en texto libre: "2:05 pm", "Mediodía", "Noche"), si es un tour y **cuándo se marcó como hecha**.
 - **day_notes**: notas prácticas del día.
@@ -68,6 +69,8 @@ Las nuevas migraciones se registran en `MIGRATIONS` (`api/src/config/database.co
 | PUT | `/api/days/:id/observation` `{ text }` (vacío la borra) |
 | POST | `/api/days/:id/activities` |
 | PATCH · DELETE | `/api/activities/:id` (`{ "completed": true }` la marca como hecha) |
+| PATCH | `/api/tours/:id` con `{ "balancePaid": true }` marca el saldo como pagado |
+| PATCH | `/api/tour-tasks/:id` `{ "done": true }` |
 | GET · POST · PATCH · DELETE | `/api/agencies` · `/api/agencies/:id` |
 
 Validación con `class-validator`; las violaciones de restricciones de Postgres se devuelven como 409/400.

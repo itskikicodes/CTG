@@ -1,4 +1,11 @@
-import { IsEnum, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { AgencyTone } from '../../common/enums.js';
 import { SLUG } from '../../common/validators.js';
 
@@ -17,4 +24,15 @@ export class CreateAgencyDto {
 
   @IsEnum(AgencyTone)
   tone: AgencyTone;
+
+  /** Una indicación por línea. */
+  @IsOptional()
+  @IsString()
+  guidelines?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @MaxLength(32, { each: true })
+  emergencyPhones?: string[];
 }

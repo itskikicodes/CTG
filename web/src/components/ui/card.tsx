@@ -11,6 +11,9 @@ const cardVariants = cva("group/card flex flex-col overflow-hidden text-card-for
       day: "relative cursor-pointer rounded-[22px] border border-line bg-card px-[18px] pt-[18px] pb-3.5 text-left text-base transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_color-mix(in_srgb,var(--orange)_16%,transparent)] focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange motion-reduce:transition-none",
       // Dato rápido bajo la portada
       fact: "rounded-2xl border border-line bg-card px-3.5 py-3",
+      // Indicaciones de una agencia: franja superior en el tono de la agencia
+      agency:
+        "rounded-[22px] border border-line border-t-[6px] bg-card px-[18px] pt-4 pb-3 text-base data-[tone=orange]:border-t-orange data-[tone=pink]:border-t-pink sm:px-6",
     },
   },
   defaultVariants: { variant: "default" },

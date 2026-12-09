@@ -34,7 +34,7 @@ export class TripsService {
       where: { slug },
       relations: {
         facts: true,
-        tours: { agency: true, details: true, inclusions: true },
+        tours: { agency: true, details: true, inclusions: true, tasks: true },
         days: { activities: true, notes: true },
       },
       order: {
@@ -43,6 +43,7 @@ export class TripsService {
           name: 'ASC',
           details: { position: 'ASC' },
           inclusions: { position: 'ASC' },
+          tasks: { position: 'ASC' },
         },
         days: {
           dayDate: 'ASC',

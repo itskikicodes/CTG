@@ -30,6 +30,9 @@ export function DayDialog({
   onClose,
   onNavigate,
   onToggle,
+  travelers,
+  onToggleBalance,
+  onToggleTask,
   onSaveObservation,
 }: {
   day: ItineraryDay | null
@@ -39,6 +42,9 @@ export function DayDialog({
   onClose: () => void
   onNavigate: (step: -1 | 1) => void
   onToggle: (activityId: string, completed: boolean) => void
+  travelers: number
+  onToggleBalance: (tourId: string, paid: boolean) => void
+  onToggleTask: (taskId: string, done: boolean) => void
   onSaveObservation: (text: string) => Promise<boolean>
 }) {
   return (
@@ -53,6 +59,9 @@ export function DayDialog({
             hasNext={hasNext}
             onNavigate={onNavigate}
             onToggle={onToggle}
+            travelers={travelers}
+            onToggleBalance={onToggleBalance}
+            onToggleTask={onToggleTask}
             onSaveObservation={onSaveObservation}
           />
         )}
@@ -68,6 +77,9 @@ function DayDetail({
   hasNext,
   onNavigate,
   onToggle,
+  travelers,
+  onToggleBalance,
+  onToggleTask,
   onSaveObservation,
 }: {
   day: ItineraryDay
@@ -76,6 +88,9 @@ function DayDetail({
   hasNext: boolean
   onNavigate: (step: -1 | 1) => void
   onToggle: (activityId: string, completed: boolean) => void
+  travelers: number
+  onToggleBalance: (tourId: string, paid: boolean) => void
+  onToggleTask: (taskId: string, done: boolean) => void
   onSaveObservation: (text: string) => Promise<boolean>
 }) {
   const [draft, setDraft] = useState(day.observation ?? "")
@@ -152,7 +167,13 @@ function DayDetail({
         <p className="mt-1 text-[13px] text-soft">Toca el punto de una actividad para marcarla como hecha.</p>
 
         {dayTours.map((tour) => (
-          <TourSection key={tour.id} tour={tour} />
+          <TourSection
+            key={tour.id}
+            tour={tour}
+            travelers={travelers}
+            onToggleBalance={(paid) => onToggleBalance(tour.id, paid)}
+            onToggleTask={onToggleTask}
+          />
         ))}
 
         {day.notes.length > 0 && (

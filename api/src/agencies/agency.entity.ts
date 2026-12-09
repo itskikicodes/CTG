@@ -23,4 +23,18 @@ export class Agency extends TimestampedEntity {
 
   @Column({ type: 'enum', enum: AgencyTone, enumName: 'agency_tone' })
   tone: AgencyTone;
+
+  /** Indicaciones que aplican a todos sus tours, una por línea. */
+  @Column({ type: 'text', nullable: true })
+  guidelines: string | null;
+
+  /** WhatsApp de emergencia de la agencia. */
+  @Column({
+    name: 'emergency_phones',
+    type: 'varchar',
+    length: 32,
+    array: true,
+    default: () => "'{}'",
+  })
+  emergencyPhones: string[];
 }

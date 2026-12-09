@@ -1,8 +1,9 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { refreshTripAction, saveObservationAction, toggleActivityAction } from "@/app/viajes/[slug]/actions"
+import { refreshTripAction, saveObservationAction, toggleActivityAction, toggleTourPaidAction, toggleTourTaskAction } from "@/app/viajes/[slug]/actions"
 import type { ItineraryDay, Tour, Trip } from "@/lib/types"
+import { AgencyGuides } from "./agency-guides"
 import { DayCard, dayAnchor } from "./day-card"
 import { DayDialog } from "./day-dialog"
 
@@ -20,11 +21,12 @@ const SYNC_LABEL: Record<Sync, string> = {
  * API (compartidas) con actualización optimista, y el tablero se refresca cada
  * 15 s y al volver a la pestaña para ver lo que marcó el resto del grupo.
  */
-export function ItineraryBoard({ trip }: { trip: Trip }) {
+export function ItineraryBoard({ trip, legend }: { trip: Trip; legend?: React.ReactNode }) {
   const [days, setDays] = useState(trip.days)
   const [openId, setOpenId] = useState<string | null>(null)
   const [sync, setSync] = useState<Sync>("shared")
-  const tours = useMemo(() => new Map<string, Tour>(trip.tours.map((t) => [t.id, t])), [trip.tours])
+  const [tourList, setTourList] = useState(trip.tours)
+  const tours = useMemo(() => new Map<string, Tour>(tourList.map((t) => [t.id, t])), [tourList])
 
   const openIndex = days.findIndex((d) => d.id === openId)
   const openDay = openIndex >= 0 ? days[openIndex] : null
@@ -36,7 +38,10 @@ export function ItineraryBoard({ trip }: { trip: Trip }) {
   const refresh = useCallback(async () => {
     try {
       const fresh = await refreshTripAction(trip.slug)
-      if (fresh) setDays(fresh.days)
+      if (fresh) {
+        setDays(fresh.days)
+        setTourList(fresh.tours)
+      }
       setSync("shared")
     } catch {
       setSync("offline")
@@ -105,6 +110,40 @@ export function ItineraryBoard({ trip }: { trip: Trip }) {
     }
   }
 
+  async function toggleBalance(tourId: string, paid: boolean) {
+    const setPaidAt = (value: string | null) =>
+      setTourList((prev) => prev.map((t) => (t.id === tourId ? { ...t, balancePaidAt: value } : t)))
+    const previous = tours.get(tourId)?.balancePaidAt ?? null
+    setPaidAt(paid ? new Date().toISOString() : null)
+    setSync("saving")
+    try {
+      const { balancePaidAt } = await toggleTourPaidAction(tourId, paid)
+      setPaidAt(balancePaidAt)
+      setSync("shared")
+    } catch {
+      setPaidAt(previous)
+      setSync("offline")
+    }
+  }
+
+  async function toggleTask(taskId: string, done: boolean) {
+    const setDoneAt = (value: string | null) =>
+      setTourList((prev) =>
+        prev.map((t) => ({ ...t, tasks: t.tasks.map((k) => (k.id === taskId ? { ...k, doneAt: value } : k)) }))
+      )
+    const previous = tourList.flatMap((t) => t.tasks).find((k) => k.id === taskId)?.doneAt ?? null
+    setDoneAt(done ? new Date().toISOString() : null)
+    setSync("saving")
+    try {
+      const { doneAt } = await toggleTourTaskAction(taskId, done)
+      setDoneAt(doneAt)
+      setSync("shared")
+    } catch {
+      setDoneAt(previous)
+      setSync("offline")
+    }
+  }
+
   async function saveObservation(text: string) {
     if (!openDay) return false
     const dayId = openDay.id
@@ -134,6 +173,16 @@ export function ItineraryBoard({ trip }: { trip: Trip }) {
         ))}
       </div>
 
+      {legend}
+
+      <AgencyGuides
+        tours={tourList}
+        days={days}
+        travelers={trip.travelersCount}
+        onToggleBalance={toggleBalance}
+        onToggleTask={toggleTask}
+      />
+
       <DayDialog
         day={openDay}
         tours={tours}
@@ -142,6 +191,9 @@ export function ItineraryBoard({ trip }: { trip: Trip }) {
         onClose={close}
         onNavigate={navigate}
         onToggle={toggle}
+        travelers={trip.travelersCount}
+        onToggleBalance={toggleBalance}
+        onToggleTask={toggleTask}
         onSaveObservation={saveObservation}
       />
     </>
